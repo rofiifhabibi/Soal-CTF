@@ -1,0 +1,21 @@
+# Cloudflare Tunnel config untuk CTF SQLi
+# Simpan di: ~/.cloudflared/config.yml
+# Atau: /etc/cloudflared/config.yml (kalau run as service)
+
+# Ganti dengan Tunnel ID dari: cloudflared tunnel create ctf-sqli
+tunnel: <TUNNEL_ID_HERE>
+credentials-file: /root/.cloudflared/<TUNNEL_ID_HERE>.json
+
+ingress:
+  # Ganti ctf.domainmu.com dengan domain/subdomain kamu
+  - hostname: ctf.domainmu.com
+    service: http://localhost:${WEB_PORT:-8080}
+    originRequest:
+      # Optional: timeout & keepalive untuk challenge CTF yang lambat
+      httpHostHeader: ctf.domainmu.com
+      noTLSVerify: true
+      connectTimeout: 30s
+      tlsTimeout: 10s
+
+  # Fallback: block akses selain hostname di atas
+  - service: http_status:404
