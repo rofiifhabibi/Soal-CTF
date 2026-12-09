@@ -1,0 +1,162 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+::selection {
+  background-color: oklch(var(--p));
+  color: oklch(var(--pc));
+}
+
+:focus-visible {
+  outline: 2px solid oklch(var(--p));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+.ticket,
+.ticket-edge {
+  --notch: 14px;
+  --notch-gap: 38px;
+  -webkit-mask-image:
+    radial-gradient(circle var(--notch) at 0 50%, transparent 97%, #000 100%),
+    radial-gradient(circle var(--notch) at 100% 50%, transparent 97%, #000 100%);
+  -webkit-mask-size:
+    100% var(--notch-gap),
+    100% var(--notch-gap);
+  -webkit-mask-repeat: repeat-y;
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(circle var(--notch) at 0 50%, transparent 97%, #000 100%),
+    radial-gradient(circle var(--notch) at 100% 50%, transparent 97%, #000 100%);
+  mask-size:
+    100% var(--notch-gap),
+    100% var(--notch-gap);
+  mask-repeat: repeat-y;
+  mask-composite: intersect;
+}
+
+.ticket-edge {
+  --notch: 10px;
+  --notch-gap: 28px;
+  background-color: oklch(var(--b3));
+  padding: 4px;
+  border-radius: 0.625rem;
+  overflow: hidden;
+}
+
+.ticket-edge > img {
+  display: block;
+  border-radius: 0.35rem;
+}
+
+.ticket {
+  --notch: 12px;
+  --notch-gap: 32px;
+  background-color: oklch(var(--b3));
+  border: 1px solid oklch(var(--b3));
+}
+
+.stub-tear {
+  border-top: 2px dashed oklch(var(--bc) / 0.25);
+}
+
+[data-flash] {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid oklch(var(--su));
+  background-color: oklch(var(--su) / 0.16);
+  color: oklch(var(--bc));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+[data-flash].alert-error {
+  border-color: oklch(var(--er));
+  background-color: oklch(var(--er) / 0.16);
+}
+
+@media (max-width: 639px) {
+  .data-stack thead {
+    display: none;
+  }
+
+  .data-stack,
+  .data-stack tbody,
+  .data-stack tr,
+  .data-stack td {
+    display: block;
+    width: 100%;
+  }
+
+  .data-stack tr {
+    border-bottom: 1px solid oklch(var(--bc) / 0.1);
+    padding: 0.9rem 0.25rem;
+  }
+
+  .data-stack tr:last-child {
+    border-bottom: 0;
+  }
+
+  .data-stack td {
+    border: 0;
+    padding: 0.1rem 0;
+    text-align: left;
+  }
+
+  .data-stack td[data-label]::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 6.5rem;
+    color: oklch(var(--bc) / 0.55);
+    font-size: 0.75rem;
+  }
+
+  .data-stack td.cell-title,
+  .data-stack td.cell-actions {
+    padding-top: 0.2rem;
+  }
+
+  .data-stack td.cell-title::before {
+    content: none;
+  }
+
+  .data-stack td.cell-muted {
+    font-size: 0.75rem;
+  }
+
+  .data-stack td.cell-muted::before {
+    content: "No. ";
+  }
+
+  .data-stack td.cell-actions {
+    margin-top: 0.5rem;
+  }
+
+  .data-stack td.cell-actions::before {
+    content: none;
+  }
+
+  .data-stack td.cell-actions > div,
+  .data-stack td.cell-actions > form {
+    display: inline-flex;
+  }
+}

@@ -1,0 +1,158 @@
+{% extends "base.html" %} {% import "_icons.html" as icons %} {% block title
+%}Detail acara{% endblock %} {% block content %}
+<main class="mx-auto max-w-5xl px-4 py-10" data-page="event-detail">
+  <a
+    href="{{ url_for('public.index') }}"
+    class="link link-hover inline-flex items-center gap-1.5 text-sm"
+    >{{ icons.icon('arrow-left') }}Beranda</a
+  >
+
+  <div class="mt-6 grid gap-10 md:grid-cols-[340px_1fr]" data-region="detail">
+    <div>
+      <img
+        data-field="poster"
+        alt=""
+        class="aspect-[4/5] w-full rounded-box border border-base-300 bg-base-200 object-cover md:sticky md:top-6"
+      />
+    </div>
+
+    <div class="space-y-6">
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight" data-field="name"></h1>
+        <dl class="mt-4 space-y-2 text-sm">
+          <div class="flex items-center gap-2">
+            <dt class="sr-only">Tanggal</dt>
+            {{ icons.icon('calendar', 'h-4 w-4 text-primary') }}
+            <dd class="text-base-content/60" data-field="date"></dd>
+          </div>
+          <div class="flex items-center gap-2">
+            <dt class="sr-only">Lokasi</dt>
+            {{ icons.icon('map-pin', 'h-4 w-4 text-primary') }}
+            <dd class="text-base-content/60" data-field="venue"></dd>
+          </div>
+        </dl>
+      </div>
+
+      <p class="leading-relaxed" data-field="description"></p>
+
+      <section
+        class="card border border-base-300 bg-base-200"
+        aria-label="Penjualan tiket"
+      >
+        <div class="card-body gap-3 p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="font-semibold" data-field="sales-text"></p>
+            <span
+              class="badge badge-primary badge-sm"
+              data-field="sales-badge"
+              style="display: none"
+              >Tiket habis</span
+            >
+          </div>
+          <div
+            class="h-2 overflow-hidden rounded-full bg-base-300"
+            role="progressbar"
+            aria-valuemin="0"
+            aria-valuemax="0"
+            aria-valuenow="0"
+            data-field="sales-bar"
+            style="display: none"
+          >
+            <div class="h-full rounded-full bg-primary" style="width: 0%"></div>
+          </div>
+          <p
+            class="text-sm text-base-content/60"
+            data-field="sales-remaining"
+            style="display: none"
+          ></p>
+        </div>
+      </section>
+
+      <a class="btn btn-primary gap-1.5" data-field="cta" href="#"></a>
+
+      <noscript>
+        <p class="text-sm text-base-content/60">
+          Aktifkan JavaScript untuk melihat detail acara.
+        </p>
+      </noscript>
+    </div>
+  </div>
+</main>
+<script>
+  (function () {
+    var detail = document.querySelector('[data-region="detail"]');
+    var field = function (name) {
+      return detail.querySelector('[data-field="' + name + '"]');
+    };
+    var id = location.pathname.split("/").filter(Boolean).pop();
+
+    function render(data) {
+      document.title = data.name + " · PestaTiket";
+      field("name").textContent = data.name;
+      field("date").textContent = data.date;
+      field("venue").textContent = data.venue;
+      field("description").textContent = data.description;
+
+      var poster = field("poster");
+      poster.src = data.poster;
+      poster.alt = "Poster " + data.name;
+
+      field("sales-text").textContent = data.quota
+        ? "Terjual " + data.sold + " dari " + data.quota + " tiket"
+        : "Terjual " + data.sold + " tiket";
+
+      var bar = field("sales-bar");
+      if (data.quota) {
+        bar.style.display = "";
+        bar.setAttribute("aria-valuemax", data.quota);
+        bar.setAttribute("aria-valuenow", data.sold);
+        bar.setAttribute(
+          "aria-valuetext",
+          data.sold + " dari " + data.quota + " tiket terjual",
+        );
+        bar.firstElementChild.style.width =
+          Math.floor((100 * data.sold) / data.quota) + "%";
+      } else {
+        bar.style.display = "none";
+      }
+
+      var remaining = field("sales-remaining");
+      if (data.remaining === null) {
+        remaining.style.display = "none";
+      } else {
+        remaining.style.display = "";
+        remaining.textContent = "Sisa " + data.remaining + " tiket";
+      }
+      field("sales-badge").style.display = data.remaining === 0 ? "" : "none";
+
+      var cta = field("cta");
+      if (data.remaining === 0) {
+        var span = document.createElement("span");
+        span.className = "btn btn-disabled";
+        span.setAttribute("aria-disabled", "true");
+        span.textContent = "Tiket habis";
+        cta.replaceWith(span);
+      } else {
+        cta.href = data.buy_url;
+        cta.textContent = "Beli tiket";
+      }
+    }
+
+    function showMissing() {
+      detail.replaceChildren(
+        Object.assign(document.createElement("p"), {
+          className: "text-base-content/60",
+          textContent: "Halaman tidak ditemukan.",
+        }),
+      );
+    }
+
+    fetch("/api/events/" + encodeURIComponent(id))
+      .then(function (r) {
+        return r.ok ? r.json() : Promise.reject(r.status);
+      })
+      .then(render)
+      .catch(showMissing);
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% macro concert_card(c, sold) -%} {% set s = sold.get(c.id, 0) %}
+<a
+  href="{{ url_for('public.event_detail', ulid_str=c.id) }}"
+  class="card overflow-hidden border border-base-300 bg-base-200 transition hover:border-primary focus-visible:border-primary"
+>
+  <img
+    src="{{ url_for('static', filename=c.poster or 'img/posters/' ~ c.id ~ '.jpeg') }}"
+    alt="Poster {{ c.name }}"
+    class="aspect-[4/5] w-full object-cover"
+  />
+  <div class="card-body gap-2 p-4">
+    <h3 class="font-semibold leading-snug">{{ c.name }}</h3>
+    <p class="text-sm text-base-content/60">{{ c.date }} · {{ c.venue }}</p>
+    {% if c.quota %}
+    <div class="mt-1">
+      <p class="text-xs text-base-content/60">Terjual {{ s }}/{{ c.quota }}</p>
+      <div
+        class="mt-1 h-1.5 overflow-hidden rounded-full bg-base-300"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="{{ c.quota }}"
+        aria-valuenow="{{ s }}"
+        aria-valuetext="{{ s }} dari {{ c.quota }} tiket terjual"
+      >
+        <div
+          class="h-full rounded-full bg-primary"
+          style="width: {{ (100 * s) // c.quota }}%"
+        ></div>
+      </div>
+    </div>
+    {% else %}
+    <p class="mt-1 text-xs text-base-content/60">Terjual {{ s }} tiket</p>
+    {% endif %}
+  </div>
+</a>
+{%- endmacro %} {% macro status_badge(status) -%}
+<span
+  class="badge badge-sm {{ 'badge-success' if status == 'paid' else ('badge-primary' if status == 'settlement' else 'badge-ghost') }}"
+  >{{ status }}</span
+>
+{%- endmacro %}

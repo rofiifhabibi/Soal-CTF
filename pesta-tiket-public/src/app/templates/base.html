@@ -1,0 +1,234 @@
+<!doctype html>
+{% import "_icons.html" as icons %} {% set role = session.get('role') %}
+<html lang="id" data-theme="pestatiket">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}PestaTiket{% endblock %} · PestaTiket</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/app.css') }}?v={{ asset_version() }}"
+    />
+  </head>
+  <body
+    class="flex min-h-screen flex-col bg-base-100 text-base-content antialiased"
+  >
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-primary focus:px-3 focus:py-1 focus:text-primary-content"
+      >Langsung ke konten</a
+    >
+    <header class="border-b border-base-300 bg-base-200">
+      <nav
+        class="navbar mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-1 px-4 py-2"
+        aria-label="Navigasi utama"
+      >
+        <div class="flex flex-1 items-center gap-4">
+          <a
+            href="{{ url_for('public.index') }}"
+            class="flex items-center gap-2 font-bold tracking-tight"
+          >
+            {{ icons.icon('ticket', 'h-5 w-5 text-primary') }} PestaTiket
+          </a>
+          <div class="flex items-center gap-3 text-sm">
+            {% if console %}
+            <a href="{{ url_for('dashboard.home') }}" class="link link-hover"
+              >Dashboard</a
+            >
+            {% endif %} {% if session.get('uid') %}
+            <a
+              href="{{ url_for('public.search') }}"
+              class="link link-hover"
+              {% if request.endpoint == "public.search" %}
+              aria-current="page"
+              {% endif %}
+              >Cari tiket</a
+            >
+            <a
+              href="{{ url_for('public.my_tickets') }}"
+              class="link link-hover"
+              {% if request.endpoint == "public.my_tickets" %}
+              aria-current="page"
+              {% endif %}
+              >Tiket saya</a
+            >
+            {% endif %}
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-sm">
+          {% if session.get('uid') or session.get('email') %}
+          <a
+            href="{{ url_for('dashboard.home') if console else url_for('public.my_tickets') }}"
+            class="max-w-[9rem] truncate text-base-content/60 hover:text-base-content"
+            >{{ session.get('uid') or session.get('email') }}</a
+          >
+          <a
+            href="{{ url_for('public.notifications') }}"
+            class="relative btn btn-ghost btn-sm"
+            aria-label="Notifikasi"
+          >
+            {{ icons.icon('bell') }}<span
+              id="notif-dot"
+              class="hidden absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-error"
+            ></span>
+          </a>
+          <form method="post" action="{{ url_for('public.logout') }}">
+            <button class="btn btn-ghost btn-sm gap-1.5" type="submit">
+              {{ icons.icon('log-out') }}Keluar
+            </button>
+          </form>
+          {% else %}
+          <a
+            href="{{ url_for('public.login') }}"
+            class="btn btn-ghost btn-sm gap-1.5"
+            >{{ icons.icon('log-in') }}Masuk</a
+          >
+          <a
+            href="{{ url_for('public.register') }}"
+            class="btn btn-primary btn-sm gap-1.5"
+            >{{ icons.icon('user-plus') }}Daftar</a
+          >
+          {% endif %}
+        </div>
+      </nav>
+    </header>
+
+    <div id="main" class="flex-1">
+      {% include "_flash.html" %} {% block content %}{% endblock %}
+    </div>
+
+    <footer class="border-t border-base-300 bg-base-200">
+      <div
+        class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-sm text-base-content/60"
+      >
+        <a
+          href="{{ url_for('public.index') }}"
+          class="flex items-center gap-2 font-bold text-base-content"
+        >
+          {{ icons.icon('ticket') }} PestaTiket
+        </a>
+        <span>© 2026 · beli tiketnya, baca kodenya</span>
+        <nav
+          class="ml-auto flex flex-wrap items-center gap-4"
+          aria-label="Navigasi footer"
+        >
+          {% if console %}
+          <a href="{{ url_for('dashboard.home') }}" class="link link-hover"
+            >Dashboard</a
+          >
+          {% endif %} {% if session.get('uid') %}
+          <a href="{{ url_for('public.search') }}" class="link link-hover"
+            >Cari tiket</a
+          >
+          <a href="{{ url_for('public.my_tickets') }}" class="link link-hover"
+            >Tiket saya</a
+          >
+          {% endif %}
+        </nav>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        var list = document.getElementById("notif-list");
+        var empty = document.getElementById("notif-empty");
+        function esc(s) {
+          var d = document.createElement("div");
+          d.textContent = s == null ? "" : s;
+          return d.innerHTML;
+        }
+
+        function render(items) {
+          if (!list) return;
+          list.innerHTML = items
+            .map(function (n) {
+              return (
+                '<li class="card border border-base-300 bg-base-200">' +
+                '<div class="card-body p-5">' +
+                '<h2 class="card-title text-base">' +
+                esc(n.title) +
+                "</h2>" +
+                '<p class="whitespace-pre-wrap text-sm leading-relaxed">' +
+                esc(n.body) +
+                "</p>" +
+                '<p class="mt-1 text-xs text-base-content/60">' +
+                esc(n.created) +
+                "</p>" +
+                "</div></li>"
+              );
+            })
+            .join("");
+          if (empty) empty.classList.toggle("hidden", items.length > 0);
+        }
+
+        function playNotif() {
+          if (!playNotif.audio)
+            playNotif.audio = new Audio(
+              '{{ url_for("static", filename="sfx/notif.wav") }}',
+            );
+          playNotif.audio.currentTime = 0;
+          playNotif.audio.play().catch(function () {
+            playNotif.blocked = true;
+          });
+        }
+        ["pointerdown", "keydown"].forEach(function (evt) {
+          document.addEventListener(
+            evt,
+            function once() {
+              playNotif.audio =
+                playNotif.audio ||
+                new Audio('{{ url_for("static", filename="sfx/notif.wav") }}');
+              playNotif.audio
+                .play()
+                .then(function () {
+                  playNotif.audio.pause();
+                  playNotif.audio.currentTime = 0;
+                  playNotif.blocked = false;
+                })
+                .catch(function () {});
+              document.removeEventListener(evt, once);
+            },
+            { once: true },
+          );
+        });
+
+        function refresh() {
+          var check = fetch("/notification/check")
+            .then((r) => r.json())
+            .catch(function () {
+              return { count: 0 };
+            });
+          var markRead = document.getElementById("notif-list")
+            ? fetch('{{ url_for("public.notification_read") }}')
+                .then((r) => (r.ok ? r.json() : null))
+                .catch(function () {
+                  return null;
+                })
+            : null;
+          check
+            .then(function (d) {
+              const dot = document.getElementById("notif-dot");
+              if (dot) dot.classList.toggle("hidden", !d.count);
+              if (
+                d.count &&
+                window.notifLastCount != null &&
+                d.count > window.notifLastCount &&
+                !playNotif.blocked
+              ) {
+                playNotif();
+              }
+              window.notifLastCount = d.count;
+            })
+            .then(function () {
+              return markRead;
+            })
+            .then(function (data) {
+              if (data) render(data);
+            });
+        }
+
+        refresh();
+        setInterval(refresh, 5000);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,80 @@
+{% extends "base.html" %} {% import "_icons.html" as icons %} {% import
+"_cards.html" as cards %} {% block title %}Cari tiket{% endblock %} {% block
+content %}
+<main class="mx-auto max-w-6xl px-4 py-12">
+  <h1 class="text-3xl font-bold tracking-tight">Cari tiket</h1>
+  <p class="mt-1 text-sm text-base-content/60">
+    Cari berdasarkan nama acara, kota, atau venue.
+  </p>
+
+  <form
+    class="mt-6 flex flex-wrap gap-3"
+    method="get"
+    action="{{ url_for('public.search') }}"
+  >
+    <input
+      class="input input-bordered min-w-0 flex-1"
+      type="search"
+      name="q"
+      value="{{ q }}"
+      placeholder="mis. Rizky Febian atau Jakarta"
+      aria-label="Kata kunci pencarian"
+    />
+    <button class="btn btn-primary gap-1.5" type="submit">
+      {{ icons.icon('search') }}Cari
+    </button>
+  </form>
+
+  {% if cities %}
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <span class="inline-flex items-center gap-1.5 text-xs text-base-content/60"
+      >{{ icons.icon('map-pin', 'h-3.5 w-3.5') }}Kota:</span
+    >
+    <a
+      href="{{ url_for('public.search', q=q) }}"
+      class="badge badge-sm {{ 'badge-primary' if not kota else 'badge-ghost' }}"
+      >Semua</a
+    >
+    {% for name, n in cities.items() %}
+    <a
+      href="{{ url_for('public.search', q=q, kota=name) }}"
+      class="badge badge-sm {{ 'badge-primary' if kota|lower == name|lower else 'badge-ghost' }}"
+      >{{ name }} <span class="text-base-content/60">{{ n }}</span></a
+    >
+    {% endfor %}
+  </div>
+  {% endif %} {% if q or kota %}
+  <p class="mt-4 text-sm text-base-content/60">
+    {{ concerts|length }} acara cocok{% if q %} untuk “{{ q }}”{% endif %}{% if
+    kota %} di {{ kota }}{% endif %}
+  </p>
+  {% endif %} {% if not concerts %}
+  <p class="mt-8 text-base-content/60">
+    Tidak ada acara yang cocok. Coba kata kunci lain.
+  </p>
+  {% else %}
+  <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {% for c in concerts %}
+    <div class="card border border-base-300 bg-base-200">
+      <a href="{{ url_for('public.event_detail', ulid_str=c.id) }}">
+        <img
+          src="{{ url_for('static', filename=c.poster or '') }}"
+          alt="{{ c.name }}"
+          class="h-44 w-full object-cover"
+        />
+      </a>
+      <div class="card-body p-5">
+        <h2 class="card-title text-base">
+          <a href="{{ url_for('public.event_detail', ulid_str=c.id) }}"
+            >{{ c.name }}</a
+          >
+        </h2>
+        <p class="text-sm text-base-content/60">{{ c.date }} · {{ c.venue }}</p>
+        <p class="text-sm">Terjual {{ sold.get(c.id, 0) }}</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</main>
+{% endblock %}

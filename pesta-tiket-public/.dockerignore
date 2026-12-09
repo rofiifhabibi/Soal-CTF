@@ -1,0 +1,13 @@
+.git
+.venv
+node_modules
+src/app/node_modules
+__pycache__
+*.pyc
+.pytest_cache
+*.tar.gz
+*.md
+attack_graph.png
+src/app/data
+src/app/backups
+src/app/public/uploads

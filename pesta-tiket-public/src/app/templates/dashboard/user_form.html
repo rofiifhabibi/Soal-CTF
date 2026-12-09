@@ -1,0 +1,76 @@
+{% extends "dashboard/_shell.html" %} {% block heading %}{{ 'Ubah pengguna' if
+user else 'Pengguna baru' }}{% endblock %} {% block panel %}
+<a href="{{ url_for('system.users') }}" class="link link-hover text-sm"
+  >Kembali ke daftar pengguna</a
+>
+<form class="mt-4 max-w-xl space-y-4" method="post">
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="username"
+      >Username</label
+    >
+    <input
+      class="input input-bordered w-full"
+      id="username"
+      name="username"
+      value="{{ (form.get('username') if form else '') or (user.username if user else '') }}"
+      required
+    />
+  </div>
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="email"
+      >Email</label
+    >
+    <input
+      class="input input-bordered w-full"
+      id="email"
+      name="email"
+      type="email"
+      value="{{ (form.get('email') if form else '') or (user.email if user else '') }}"
+      required
+    />
+  </div>
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="role"
+      >Role</label
+    >
+    {% set current_role = (form.get('role') if form else '') or (user.role if
+    user else 'fan') %}
+    <select class="select select-bordered w-full" id="role" name="role">
+      {% for value in ("fan", "promoter", "admin") %}
+      <option
+        value="{{ value }}"
+        {% if current_role == value %}
+        selected
+        {% endif %}
+      >
+        {{ value }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="password"
+      >Kata sandi{% if user %}(opsional){% endif %}</label
+    >
+    <input
+      class="input input-bordered w-full"
+      id="password"
+      name="password"
+      type="password"
+      autocomplete="new-password"
+      {%
+      if
+      not
+      user
+      %}
+      required{%
+      endif
+      %}
+    />
+  </div>
+  <div class="flex gap-2">
+    <button class="btn btn-primary" type="submit">Simpan</button>
+    <a class="btn btn-ghost" href="{{ url_for('system.users') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %} {% block title %}Beli tiket · {{ concert.name }}{%
+endblock %} {% block content %}
+<main class="mx-auto max-w-md px-4 py-16">
+  <h1 class="text-2xl font-bold tracking-tight">
+    Beli tiket · {{ concert.name }}
+  </h1>
+  <p class="mt-1 flex items-center gap-2 text-sm text-base-content/60">
+    {{ concert.date }} · {{ concert.venue }}
+  </p>
+  {% if remaining is not none %}
+  <p class="mt-1 text-sm text-base-content/60">Sisa {{ remaining }} tiket</p>
+  {% endif %}
+  <form class="mt-6 space-y-4" method="post">
+    <div>
+      <label class="label-text mb-1 block text-sm font-medium" for="buyer_phone"
+        >Nomor telepon</label
+      >
+      <input
+        class="input input-bordered w-full"
+        id="buyer_phone"
+        name="buyer_phone"
+        inputmode="tel"
+      />
+    </div>
+    <div>
+      <label class="label-text mb-1 block text-sm font-medium" for="qty"
+        >Jumlah tiket (maks. 4)</label
+      >
+      <input
+        class="input input-bordered w-full"
+        id="qty"
+        name="qty"
+        type="number"
+        min="1"
+        max="4"
+        value="1"
+        required
+      />
+    </div>
+    <div>
+      <label class="label-text mb-1 block text-sm font-medium" for="note"
+        >Catatan untuk loket (opsional)</label
+      >
+      <input class="input input-bordered w-full" id="note" name="note" />
+    </div>
+    <button class="btn btn-primary w-full" type="submit">Beli tiket</button>
+  </form>
+</main>
+{% endblock %}

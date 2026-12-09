@@ -1,0 +1,89 @@
+{% extends "dashboard/_shell.html" %} {% import "dashboard/_ui.html" as ui %} {%
+block heading %}Pengguna{% endblock %} {% block actions %}<a
+  class="btn btn-primary btn-sm"
+  href="{{ url_for('system.user_new') }}"
+  >Pengguna baru</a
+>{% endblock %} {% block panel %}
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <p class="text-sm text-base-content/60">
+    {{ total }} akun{% if q %} cocok dengan “{{ q }}”{% endif %}
+  </p>
+  <form class="flex items-center gap-2" method="get">
+    <input
+      class="input input-bordered input-sm w-56"
+      type="search"
+      name="q"
+      value="{{ q }}"
+      placeholder="Cari nama pengguna"
+      aria-label="Cari nama pengguna"
+    />
+    <button class="btn btn-sm" type="submit">Cari</button>
+  </form>
+</div>
+
+<div class="mt-4 overflow-x-auto rounded-box border border-base-300">
+  <table class="data-stack table table-zebra table-sm">
+    <thead>
+      <tr>
+        <th scope="col" class="w-12">No.</th>
+        <th scope="col">Username</th>
+        <th scope="col">Email</th>
+        <th scope="col">Role</th>
+        <th scope="col">Dibuat</th>
+        <th scope="col" class="text-right">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in rows %}
+      <tr>
+        <td data-label="No." class="cell-muted text-base-content/60">
+          {{ loop.index + (page - 1) * 10 }}
+        </td>
+        <td data-label="Username" class="cell-title font-medium">
+          {{ user.username }}
+        </td>
+        <td data-label="Email" class="break-all">{{ user.email }}</td>
+        <td data-label="Role">
+          <span
+            class="badge badge-sm {{ 'badge-primary' if user.role == 'admin' else ('badge-secondary' if user.role == 'promoter' else 'badge-ghost') }}"
+            >{{ user.role }}</span
+          >
+        </td>
+        <td data-label="Dibuat" class="whitespace-nowrap text-base-content/60">
+          {{ user.created_at.strftime('%d %b %Y') }}
+        </td>
+        <td data-label="Aksi" class="cell-actions text-right">
+          <div class="flex flex-wrap justify-end gap-1">
+            <button
+              class="btn btn-ghost btn-xs"
+              data-detail="{{ url_for('system.api_user', user_id=user.id) }}"
+              data-title="{{ user.username }}"
+            >
+              Detail
+            </button>
+            <a
+              class="btn btn-ghost btn-xs"
+              href="{{ url_for('system.user_edit', user_id=user.id) }}"
+              >Ubah</a
+            >
+            <form
+              method="post"
+              action="{{ url_for('system.user_delete', user_id=user.id) }}"
+            >
+              <button class="btn btn-ghost btn-xs text-error" type="submit">
+                Hapus
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6" class="text-base-content/60">Belum ada pengguna.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ ui.pager(page, pages, links, 'system.users', {'q': q} if q else {}) }} {{
+ui.detail_modal() }} {% endblock %}

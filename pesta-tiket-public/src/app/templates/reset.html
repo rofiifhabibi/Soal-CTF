@@ -1,0 +1,27 @@
+{% extends "base.html" %} {% block title %}Lupa kata sandi{% endblock %} {%
+block content %}
+<main class="mx-auto max-w-md px-4 py-16">
+  <h1 class="text-2xl font-bold tracking-tight">Lupa kata sandi</h1>
+  <p class="mt-2 text-sm text-base-content/60">
+    Kami akan mengirim tautan reset ke email yang kamu isi.
+  </p>
+  <form class="mt-6 space-y-4" method="post">
+    <div>
+      <label class="label-text mb-1 block text-sm font-medium" for="email"
+        >Email kamu</label
+      >
+      <input
+        class="input input-bordered w-full"
+        id="email"
+        name="email"
+        type="email"
+        required
+        autocomplete="email"
+      />
+    </div>
+    <button class="btn btn-primary w-full" type="submit">
+      Kirim tautan reset
+    </button>
+  </form>
+</main>
+{% endblock %}

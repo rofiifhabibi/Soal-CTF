@@ -1,0 +1,132 @@
+<!doctype html>
+{% import "_icons.html" as icons %} {% set admin = session.get('role') ==
+'admin' %} {% set nav_on = 'bg-primary/15 text-primary font-semibold' %}
+<html lang="id" data-theme="pestatiket">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Dashboard{% endblock %} · PestaTiket</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/app.css') }}?v={{ asset_version() }}"
+    />
+  </head>
+  <body class="bg-base-100 text-base-content antialiased">
+    <div class="drawer lg:drawer-open">
+      <input id="console-drawer" type="checkbox" class="drawer-toggle" />
+      <div class="drawer-content flex min-h-screen flex-col">
+        <div class="border-b border-base-300 bg-base-200">
+          <div
+            class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-4 py-4"
+          >
+            <label
+              for="console-drawer"
+              class="btn btn-ghost btn-sm lg:hidden"
+              aria-label="Buka menu"
+              >Menu</label
+            >
+            <h1 class="text-2xl font-bold tracking-tight">
+              {% block heading %}Dashboard{% endblock %}
+            </h1>
+            <div class="ml-auto flex flex-wrap items-center gap-2">
+              {% block actions %}{% endblock %}
+            </div>
+          </div>
+        </div>
+        <div class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+          {% block panel %}{% endblock %}
+        </div>
+      </div>
+      <div class="drawer-side z-40">
+        <label
+          for="console-drawer"
+          class="drawer-overlay"
+          aria-label="Tutup menu"
+        ></label>
+        <aside
+          class="flex min-h-screen w-64 flex-col border-r border-base-300 bg-base-200 p-4"
+        >
+          <a
+            href="{{ url_for('dashboard.home') }}"
+            class="mb-4 flex items-center gap-2 font-bold tracking-tight"
+          >
+            {{ icons.icon('ticket', 'h-5 w-5 text-primary') }} {{ 'Superadmin'
+            if admin else 'Promoter' }}
+          </a>
+          <ul class="menu w-full gap-1 p-0 text-sm">
+            <li>
+              <a
+                href="{{ url_for('dashboard.home') }}"
+                class="{{ nav_on if request.endpoint == 'dashboard.home' else '' }}"
+                >Ringkasan</a
+              >
+            </li>
+            <li>
+              <a
+                href="{{ url_for('dashboard.concerts') }}"
+                class="{{ nav_on if request.endpoint and request.endpoint.startswith('dashboard.concert') else '' }}"
+                >Konser</a
+              >
+            </li>
+            <li>
+              <a
+                href="{{ url_for('dashboard.tickets') }}"
+                class="{{ nav_on if request.endpoint == 'dashboard.tickets' else '' }}"
+                >Tiket</a
+              >
+            </li>
+            {% if admin %}
+            <li class="menu-title mt-3 text-xs uppercase tracking-widest">
+              Admin
+            </li>
+            <li>
+              <a
+                href="{{ url_for('system.users') }}"
+                class="{{ nav_on if request.endpoint and request.endpoint.startswith('system.user') else '' }}"
+                >Pengguna</a
+              >
+            </li>
+            <li>
+              <a
+                href="{{ url_for('system.notifications') }}"
+                class="{{ nav_on if request.endpoint and request.endpoint.startswith('system.notification') else '' }}"
+                >Notifikasi</a
+              >
+            </li>
+            <li>
+              <a
+                href="{{ url_for('system.backups') }}"
+                class="{{ nav_on if request.endpoint and request.endpoint.startswith('system.backup') else '' }}"
+                >Cadangan</a
+              >
+            </li>
+            {% endif %}
+            <li class="menu-title mt-3 text-xs uppercase tracking-widest">
+              Situs
+            </li>
+            <li><a href="{{ url_for('public.index') }}">Beranda</a></li>
+            <li><a href="{{ url_for('public.search') }}">Cari tiket</a></li>
+          </ul>
+          <div class="mt-auto border-t border-base-300 pt-3">
+            <p class="truncate text-xs text-base-content/60">
+              {{ session.get('uid') or session.get('email') }}
+            </p>
+            <form
+              class="mt-2"
+              method="post"
+              action="{{ url_for('public.logout') }}"
+            >
+              <button
+                class="btn btn-ghost btn-sm w-full justify-start gap-1.5"
+                type="submit"
+              >
+                {{ icons.icon('log-out') }}Keluar
+              </button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </div>
+    {% include "_flash.html" %}
+  </body>
+</html>

@@ -1,0 +1,68 @@
+{% set messages = get_flashed_messages(with_categories=true) %} {% if messages
+%}
+<div
+  id="flash-stack"
+  class="fixed right-4 bottom-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2"
+>
+  {% for category, message in messages %}
+  <div
+    class="alert {{ 'alert-error' if category == 'error' else 'alert-success' }} flex-nowrap items-start gap-2 py-2 pr-1 text-sm transition-opacity duration-300"
+    role="status"
+    data-flash
+  >
+    <span class="min-w-0 flex-1 break-words">{{ message }}</span>
+    <button
+      type="button"
+      class="btn btn-ghost btn-xs shrink-0"
+      data-flash-close
+      aria-label="Tutup pesan"
+    >
+      &times;
+    </button>
+  </div>
+  {% endfor %}
+</div>
+<script>
+  (function () {
+    var LIFETIME = 5000;
+    var stack = document.getElementById("flash-stack");
+    var header = document.querySelector("header");
+    if (stack && header) {
+      stack.style.top =
+        Math.max(header.getBoundingClientRect().bottom + 12, 16) + "px";
+    }
+    document.querySelectorAll("[data-flash]").forEach(function (node) {
+      var remaining = LIFETIME;
+      var started = Date.now();
+      var timer = setTimeout(dismiss, remaining);
+
+      function dismiss() {
+        clearTimeout(timer);
+        node.style.opacity = "0";
+        node.addEventListener(
+          "transitionend",
+          function () {
+            node.remove();
+          },
+          { once: true },
+        );
+        setTimeout(function () {
+          node.remove();
+        }, 400);
+      }
+
+      node
+        .querySelector("[data-flash-close]")
+        .addEventListener("click", dismiss);
+      node.addEventListener("mouseenter", function () {
+        clearTimeout(timer);
+        remaining -= Date.now() - started;
+      });
+      node.addEventListener("mouseleave", function () {
+        started = Date.now();
+        timer = setTimeout(dismiss, Math.max(remaining, 800));
+      });
+    });
+  })();
+</script>
+{% endif %}

@@ -1,0 +1,52 @@
+{% extends "auth_base.html" %} {% block title %}Daftar{% endblock %} {% block
+content %}
+<h1 class="text-center text-2xl font-bold tracking-tight">Buat akun</h1>
+<form class="mt-6 space-y-4" method="post">
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="username"
+      >Nama pengguna</label
+    >
+    <input
+      class="input input-bordered w-full"
+      id="username"
+      name="username"
+      required
+      autocomplete="username"
+    />
+  </div>
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="email"
+      >Email</label
+    >
+    <input
+      class="input input-bordered w-full"
+      id="email"
+      name="email"
+      type="email"
+      required
+      autocomplete="email"
+    />
+  </div>
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="password"
+      >Kata sandi</label
+    >
+    <input
+      class="input input-bordered w-full"
+      id="password"
+      name="password"
+      type="password"
+      required
+      autocomplete="new-password"
+    />
+  </div>
+  <button class="btn btn-primary w-full" type="submit">Daftar</button>
+</form>
+<div
+  class="mt-5 border-t border-base-300 pt-4 text-center text-sm text-base-content/60"
+>
+  <a class="link link-hover" href="{{ url_for('public.login') }}"
+    >Sudah punya akun? Masuk</a
+  >
+</div>
+{% endblock %}

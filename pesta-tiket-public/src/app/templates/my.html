@@ -1,0 +1,136 @@
+{% extends "base.html" %} {% block title %}Tiket saya{% endblock %} {% block
+content %}
+<main class="mx-auto max-w-6xl px-4 py-12">
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight">Tiket saya</h1>
+      {% if total %}
+      <p class="mt-1 text-sm text-base-content/60">
+        {{ total }} pesanan, halaman {{ page }} dari {{ pages }}
+      </p>
+      {% else %}
+      <p class="mt-1 text-sm text-base-content/60">
+        Semua tiket yang kamu beli tersimpan di sini.
+      </p>
+      {% endif %}
+    </div>
+    <a href="{{ url_for('public.search') }}" class="btn btn-ghost btn-sm"
+      >Cari konser</a
+    >
+  </div>
+
+  {% if not rows %}
+  <div class="card mt-6 border border-base-300 bg-base-200">
+    <div class="card-body">
+      <p class="font-semibold">Belum ada tiket.</p>
+      <p class="text-sm text-base-content/60">
+        Pesanan yang kamu buat muncul di tabel ini lengkap dengan tautan ke
+        e-tiketnya.
+      </p>
+      <a
+        href="{{ url_for('public.search') }}"
+        class="btn btn-primary btn-sm mt-2 w-fit"
+        >Cari konser</a
+      >
+    </div>
+  </div>
+  {% else %}
+  <div class="mt-6 overflow-x-auto rounded-box border border-base-300">
+    <table class="data-stack table table-zebra table-sm">
+      <caption class="sr-only">
+        Pesanan tiket milik {{ session.get('uid') }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col" class="w-12">No.</th>
+          <th scope="col">Nama Konser</th>
+          <th scope="col">Jumlah</th>
+          <th scope="col">Tanggal Dibuat</th>
+          <th scope="col" class="text-right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td data-label="No." class="cell-muted text-base-content/60">
+            {{ row.no }}
+          </td>
+          <td data-label="Konser" class="cell-title font-medium">
+            {{ row.name }}
+          </td>
+          <td data-label="Jumlah" class="whitespace-nowrap tabular-nums">
+            {{ row.tickets }} tiket
+          </td>
+          <td
+            data-label="Dibuat"
+            class="whitespace-nowrap text-base-content/60"
+          >
+            {{ row.created }}
+          </td>
+          <td data-label="Aksi" class="cell-actions text-right">
+            <button
+              class="btn btn-sm whitespace-nowrap"
+              data-detail="{{ url_for('public.ticket', order_id=row.id) }}"
+              data-title="{{ row.name }}"
+            >
+              Detail
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <nav
+    class="mt-4 flex flex-wrap items-center justify-between gap-3"
+    aria-label="Halaman tiket"
+  >
+    <p class="text-sm text-base-content/60">
+      Menampilkan {{ first_row }} sampai {{ last_row }} dari {{ total }} pesanan
+    </p>
+    {% if pages > 1 %}
+    <div class="join">
+      {% if page > 1 %}
+      <a
+        class="join-item btn btn-sm"
+        href="{{ url_for('public.my_tickets', page=page - 1) }}"
+        rel="prev"
+        >Sebelumnya</a
+      >
+      {% else %}
+      <span class="join-item btn btn-sm btn-disabled" aria-disabled="true"
+        >Sebelumnya</span
+      >
+      {% endif %} {% for number in page_links %} {% if number is none %}
+      <span class="join-item btn btn-sm btn-disabled" aria-hidden="true"
+        >...</span
+      >
+      {% elif number == page %}
+      <span class="join-item btn btn-sm btn-active" aria-current="page"
+        >{{ number }}</span
+      >
+      {% else %}
+      <a
+        class="join-item btn btn-sm"
+        href="{{ url_for('public.my_tickets', page=number) }}"
+        >{{ number }}</a
+      >
+      {% endif %} {% endfor %} {% if page < pages %}
+      <a
+        class="join-item btn btn-sm"
+        href="{{ url_for('public.my_tickets', page=page + 1) }}"
+        rel="next"
+        >Berikutnya</a
+      >
+      {% else %}
+      <span class="join-item btn btn-sm btn-disabled" aria-disabled="true"
+        >Berikutnya</span
+      >
+      {% endif %}
+    </div>
+    {% endif %}
+  </nav>
+  {% endif %}
+</main>
+{% import "dashboard/_ui.html" as ui %} {{ ui.detail_modal() }} {% endblock %}

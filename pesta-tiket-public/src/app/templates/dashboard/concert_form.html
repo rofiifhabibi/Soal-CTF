@@ -1,0 +1,159 @@
+{% extends "dashboard/_shell.html" %} {% block heading %}Ubah konser{% endblock
+%} {% block panel %}
+<a href="{{ url_for('dashboard.concerts') }}" class="link link-hover text-sm"
+  >Kembali ke daftar konser</a
+>
+
+<form
+  class="mt-4 grid max-w-3xl gap-4"
+  method="post"
+  enctype="multipart/form-data"
+>
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="name"
+      >Nama konser</label
+    >
+    <input
+      class="input input-bordered w-full"
+      id="name"
+      name="name"
+      value="{{ (form.get('name') if form else '') or (concert.name if concert else '') }}"
+      required
+    />
+  </div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <div>
+      <label class="label-text mb-1 block text-sm font-medium" for="date"
+        >Tanggal</label
+      >
+      <input
+        class="input input-bordered w-full"
+        id="date"
+        name="date"
+        type="date"
+        value="{{ (form.get('date') if form else '') or (concert.date if concert else '') }}"
+        required
+      />
+    </div>
+    <div>
+      <label class="label-text mb-1 block text-sm font-medium" for="quota"
+        >Kuota tiket</label
+      >
+      <input
+        class="input input-bordered w-full"
+        id="quota"
+        name="quota"
+        type="number"
+        min="0"
+        value="{{ (form.get('quota') if form else '') or (concert.quota if concert else 100) }}"
+      />
+    </div>
+  </div>
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="venue"
+      >Venue</label
+    >
+    <input
+      class="input input-bordered w-full"
+      id="venue"
+      name="venue"
+      value="{{ (form.get('venue') if form else '') or (concert.venue if concert else '') }}"
+      required
+    />
+  </div>
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="description"
+      >Deskripsi</label
+    >
+    <textarea
+      class="textarea textarea-bordered w-full"
+      id="description"
+      name="description"
+      rows="4"
+    >
+{{ (form.get('description') if form else '') or (concert.description if concert else '') }}</textarea
+    >
+  </div>
+  {% if is_admin and promoters %}
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="promoter_id"
+      >Promoter</label
+    >
+    <select
+      class="select select-bordered w-full"
+      id="promoter_id"
+      name="promoter_id"
+    >
+      {% for promoter in promoters %}
+      <option
+        value="{{ promoter.id }}"
+        {% if concert and concert.promoter_id == promoter.id %}
+        selected
+        {% endif %}
+      >
+        {{ promoter.username }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+  {% endif %}
+
+  <div class="rounded-box border border-base-300 bg-base-200 p-4">
+    {% if concert %}
+    <img
+      src="{{ url_for('static', filename=concert.poster or 'img/posters/' ~ concert.id ~ '.jpeg') }}"
+      alt="Poster {{ concert.name }}"
+      class="mb-4 h-48 w-auto rounded-box border border-base-300 object-cover"
+    />
+    {% endif %}
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div>
+        <label class="label-text mb-1 block text-sm font-medium" for="poster"
+          >Unggah berkas</label
+        >
+        <input
+          class="file-input file-input-bordered w-full"
+          id="poster"
+          name="poster"
+          type="file"
+          accept="image/*"
+        />
+      </div>
+      <div>
+        <label
+          class="label-text mb-1 block text-sm font-medium"
+          for="poster_url"
+          >Atau tambahkan dari link</label
+        >
+        <input
+          class="input input-bordered w-full"
+          id="poster_url"
+          name="poster_url"
+          type="text"
+          placeholder="https://..."
+        />
+      </div>
+    </div>
+    <p class="mt-2 text-xs text-base-content/60">
+      Kosongkan keduanya kalau poster tidak diubah.
+    </p>
+  </div>
+
+  <div class="flex gap-2">
+    <button class="btn btn-primary" type="submit">Simpan</button>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard.concerts') }}"
+      >Batal</a
+    >
+  </div>
+</form>
+
+{% if preview_text is defined and preview_text is not none %}
+<section class="mt-8 max-w-3xl">
+  <h2 class="text-sm font-semibold text-base-content/60">Pratinjau berkas</h2>
+  <pre
+    class="mt-2 overflow-x-auto rounded-box border border-base-300 bg-base-200 p-4 font-mono text-xs whitespace-pre-wrap"
+  >
+{{ preview_text }}</pre
+  >
+</section>
+{% endif %} {% endblock %}

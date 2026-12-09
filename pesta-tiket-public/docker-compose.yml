@@ -1,0 +1,19 @@
+services:
+  app:
+    build:
+      dockerfile: src/Dockerfile
+    environment:
+      - DATABASE_PATH=/app/data/pestatiket.db
+    ports:
+      - "7153:8080"
+    volumes:
+      - dbdata:/app/data
+    healthcheck:
+      test: ["CMD", "python3", "/app/health_probe.py"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+volumes:
+  dbdata:

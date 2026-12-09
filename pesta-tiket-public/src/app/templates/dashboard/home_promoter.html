@@ -1,0 +1,52 @@
+{% extends "dashboard/_shell.html" %} {% import "dashboard/_ui.html" as ui %} {%
+block heading %}Meja promoter{% endblock %} {% block panel %}
+<p class="text-sm text-base-content/60">
+  Acara, pesanan, dan performa penjualan kamu di satu tempat.
+</p>
+
+<div
+  class="stats stats-vertical mt-6 w-full border border-base-300 bg-base-200 sm:stats-horizontal"
+>
+  {{ ui.stats_card('Konser mendatang', stats.concerts_upcoming, 'Hari ini atau
+  setelahnya') }} {{ ui.stats_card('Konser selesai', stats.concerts_past, 'Sudah
+  lewat') }} {{ ui.stats_card('Total konser', stats.concerts_total, 'Seluruh
+  acara kamu') }} {{ ui.stats_card('Tiket terjual', stats.tickets_sold, 'Status
+  paid dan settlement') }}
+</div>
+
+<h2 class="mt-10 text-lg font-semibold">Konser kamu</h2>
+{% if not concerts %}
+<p class="mt-2 text-sm text-base-content/60">
+  Belum ada konser. Minta admin untuk menambahkan konser.
+</p>
+{% else %}
+<div class="mt-4 grid gap-4 md:grid-cols-2">
+  {% for concert in concerts %}
+  <article class="card border border-base-300 bg-base-200">
+    <div class="card-body gap-2 p-5">
+      <div class="flex items-start justify-between gap-3">
+        <h3 class="font-semibold leading-snug">{{ concert.name }}</h3>
+        <span class="badge badge-sm badge-ghost whitespace-nowrap"
+          >{{ sold.get(concert.id, 0) }}/{{ concert.quota }}</span
+        >
+      </div>
+      <p class="text-sm text-base-content/60">
+        {{ concert.date }} · {{ concert.venue }}
+      </p>
+      <div class="mt-2 flex gap-2">
+        <a
+          href="{{ url_for('dashboard.concert_edit', ulid_str=concert.id) }}"
+          class="btn btn-outline btn-sm"
+          >Ubah</a
+        >
+        <a
+          href="{{ url_for('dashboard.tickets') }}"
+          class="btn btn-ghost btn-sm"
+          >Tiket</a
+        >
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endif %} {% endblock %}

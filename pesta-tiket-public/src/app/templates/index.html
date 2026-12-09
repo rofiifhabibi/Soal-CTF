@@ -1,0 +1,183 @@
+{% extends "base.html" %} {% import "_icons.html" as icons %} {% import
+"_cards.html" as cards %} {% block title %}Tiket konser{% endblock %} {% block
+content %}
+<main>
+  <section
+    class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:min-h-[calc(100vh-4rem)] md:grid-cols-2 md:py-16"
+  >
+    <div>
+      <h1
+        class="mt-5 text-4xl font-bold leading-tight tracking-tight md:text-5xl"
+      >
+        Konser malam ini, tiketnya di sini.
+      </h1>
+      <p
+        class="mt-4 max-w-prose text-base leading-relaxed text-base-content/60"
+      >
+        PestaTiket menjual tiket langsung dari promoter. Pilih jadwal, isi data,
+        e-tiket terbit saat itu juga.
+      </p>
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a href="{{ url_for('public.search') }}" class="btn btn-primary gap-1.5"
+          >{{ icons.icon('search') }}Cari tiket</a
+        >
+        {% if session.get('uid') %}
+        <a
+          href="{{ url_for('public.my_tickets') }}"
+          class="btn btn-ghost gap-1.5"
+          >{{ icons.icon('ticket') }}Tiket saya</a
+        >
+        {% else %}
+        <a href="{{ url_for('public.login') }}" class="btn btn-ghost gap-1.5"
+          >{{ icons.icon('log-in') }}Masuk</a
+        >
+        {% endif %}
+      </div>
+      <dl
+        class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-base-300 pt-5 text-sm"
+      >
+        <div class="flex items-baseline gap-1.5">
+          <dt class="text-base-content/60">Acara</dt>
+          <dd class="font-semibold">{{ concerts|length }}</dd>
+        </div>
+        <div class="flex items-baseline gap-1.5">
+          <dt class="text-base-content/60">Tiket terjual</dt>
+          <dd class="font-semibold">{{ total_sold }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    {% if concerts %}
+    <div class="hidden justify-self-center md:block" aria-hidden="true">
+      <div class="relative mx-auto grid w-fit p-4 lg:p-6">
+        <div
+          class="ticket-edge col-start-1 row-start-1 z-0 w-48 -translate-x-6 -translate-y-3 -rotate-[7deg] opacity-80 shadow-lg lg:w-56 lg:-translate-x-10 lg:-translate-y-4"
+        >
+          <img
+            src="{{ url_for('static', filename='img/posters/' ~ (concerts[1].id if concerts|length > 1 else concerts[0].id) ~ '.jpeg') }}"
+            alt=""
+            class="aspect-[4/5] w-full object-cover"
+          />
+        </div>
+        <div
+          class="ticket-edge col-start-1 row-start-1 z-10 w-60 translate-x-6 translate-y-5 rotate-[3deg] shadow-2xl lg:w-72 lg:translate-x-10 lg:translate-y-6"
+        >
+          <img
+            src="{{ url_for('static', filename='img/posters/' ~ concerts[0].id ~ '.jpeg') }}"
+            alt=""
+            class="aspect-[4/5] w-full object-cover"
+          />
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+  <section id="tentang" class="border-t border-base-300">
+    <div
+      class="mx-auto grid max-w-6xl items-start gap-10 px-4 py-12 md:grid-cols-2"
+    >
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight">Tentang PestaTiket</h2>
+        <p class="mt-2 text-sm leading-relaxed text-base-content/60">
+          Loket resmi promoter, Jakarta dan Surabaya.
+        </p>
+      </div>
+      <div class="max-w-prose space-y-4">
+        <p class="text-lg leading-relaxed">
+          Setiap tiket punya referensi sendiri dan bisa ditunjukkan dari ponsel.
+          Referensi itu juga yang dipakai loket untuk mencari pesananmu.
+        </p>
+        <p class="leading-relaxed text-base-content/60">
+          Kuota tiap acara diumumkan terbuka di halaman acara. Kalau tiketnya
+          habis, halaman acara yang bilang.
+        </p>
+        <p class="leading-relaxed text-base-content/60">
+          3 Februari 2026, alur pembelian diuji di konser pertama kami. Sejak
+          itu setiap pesanan tercatat rapi di loket.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="jadwal" class="border-t border-base-300">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">
+            Jadwal konser terkini
+          </h2>
+          <p class="mt-1 text-sm text-base-content/60">
+            Pilih acara, sisanya kami urus.
+          </p>
+        </div>
+        <a
+          href="{{ url_for('public.search') }}"
+          class="link link-hover inline-flex items-center gap-1.5 text-sm"
+          >{{ icons.icon('search') }}Lihat semua acara</a
+        >
+      </div>
+
+      {% if not concerts %}
+      <p class="mt-8 text-base-content/60">Belum ada acara yang dijual.</p>
+      {% else %}
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {% for c in concerts[:3] %}{{ cards.concert_card(c, sold) }}{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section id="cara" class="border-t border-base-300">
+    <div class="mx-auto max-w-6xl px-4 py-12">
+      <h2 class="text-2xl font-bold tracking-tight">Cara beli tiket</h2>
+      <p class="mt-1 text-sm text-base-content/60">
+        Tiga langkah, tanpa antre.
+      </p>
+      <ol class="mt-8 grid gap-4 md:grid-cols-3">
+        <li class="card border border-base-300 bg-base-200">
+          <div class="card-body p-5">
+            <p class="font-mono text-sm text-primary">01</p>
+            <h3 class="font-semibold">Pilih jadwal</h3>
+            <p class="text-sm text-base-content/60">
+              Buka halaman acara dan cek sisa tiketnya langsung di meter.
+            </p>
+          </div>
+        </li>
+        <li class="card border border-base-300 bg-base-200">
+          <div class="card-body p-5">
+            <p class="font-mono text-sm text-primary">02</p>
+            <h3 class="font-semibold">Isi data singkat</h3>
+            <p class="text-sm text-base-content/60">
+              Nama di tiket sama nomor telepon. Email kami ambil dari akun kamu.
+            </p>
+          </div>
+        </li>
+        <li class="card border border-base-300 bg-base-200">
+          <div class="card-body p-5">
+            <p class="font-mono text-sm text-primary">03</p>
+            <h3 class="font-semibold">Tunjukkan e-tiket</h3>
+            <p class="text-sm text-base-content/60">
+              Referensi unik kamu terbit saat itu juga. Cukup dari ponsel.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="border-t border-base-300">
+    <div class="mx-auto max-w-3xl px-4 py-12 text-center">
+      <h2 class="text-2xl font-bold tracking-tight">Siap nonton?</h2>
+      <p class="mx-auto mt-2 max-w-prose text-sm text-base-content/60">
+        Cari acaranya, ambil tiketnya, tunjukkan layar di gerbang.
+      </p>
+      <a
+        href="{{ url_for('public.search') }}"
+        class="btn btn-primary mt-6 gap-1.5"
+        >{{ icons.icon('search') }}Cari tiket</a
+      >
+    </div>
+  </section>
+</main>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "dashboard/_shell.html" %} {% import "dashboard/_ui.html" as ui %} {%
+block heading %}Superadmin{% endblock %} {% block panel %}
+<p class="text-sm text-base-content/60">
+  Semua konser, pengguna, notifikasi, dan cadangan.
+</p>
+
+<div
+  class="stats stats-vertical mt-6 w-full border border-base-300 bg-base-200 sm:stats-horizontal"
+>
+  {{ ui.stats_card('Pengguna', stats.users_total, 'Akun terdaftar') }} {{
+  ui.stats_card('Konser', stats.concerts_total, 'Seluruh acara') }} {{
+  ui.stats_card('Pesanan', stats.orders_total, 'Semua status') }} {{
+  ui.stats_card('Tiket terjual', stats.tickets_sold, 'Status paid dan
+  settlement') }}
+</div>
+
+<div class="mt-10 grid gap-4 sm:grid-cols-2">
+  <a
+    class="card border border-base-300 bg-base-200 transition hover:border-primary"
+    href="{{ url_for('system.users') }}"
+  >
+    <div class="card-body p-5">
+      <h2 class="font-semibold">Pengguna</h2>
+      <p class="text-sm text-base-content/60">
+        Tambah, ubah, dan hapus akun fan, promoter, dan admin.
+      </p>
+    </div>
+  </a>
+  <a
+    class="card border border-base-300 bg-base-200 transition hover:border-primary"
+    href="{{ url_for('system.notifications') }}"
+  >
+    <div class="card-body p-5">
+      <h2 class="font-semibold">Notifikasi</h2>
+      <p class="text-sm text-base-content/60">
+        Kirim pesan push ke pengguna, promoter, atau semua peran.
+      </p>
+    </div>
+  </a>
+  <a
+    class="card border border-base-300 bg-base-200 transition hover:border-primary"
+    href="{{ url_for('system.backups') }}"
+  >
+    <div class="card-body p-5">
+      <h2 class="font-semibold">Cadangan</h2>
+      <p class="text-sm text-base-content/60">
+        Berkas rekap penjualan dan ringkasan pesanan.
+      </p>
+    </div>
+  </a>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+module.exports = {
+  content: ["./templates/**/*.html", "./public/**/*.js"],
+  theme: {
+    extend: {},
+  },
+  corePlugins: { preflight: true },
+  daisyui: {
+    themes: [
+      {
+        pestatiket: {
+          "color-scheme": "dark",
+          "base-100": "oklch(19.01% 0.0102 67.15)",
+          "base-200": "oklch(22.28% 0.0147 66.95)",
+          "base-300": "oklch(25.83% 0.0202 70.05)",
+          "base-content": "oklch(93.88% 0.0242 85.79)",
+          primary: "oklch(81.15% 0.1483 80.96)",
+          "primary-content": "oklch(19.01% 0.0102 67.15)",
+          secondary: "oklch(69.23% 0.0406 81.4)",
+          "secondary-content": "oklch(19.01% 0.0102 67.15)",
+          accent: "oklch(81.15% 0.1483 80.96)",
+          "accent-content": "oklch(19.01% 0.0102 67.15)",
+          neutral: "oklch(25.83% 0.0202 70.05)",
+          "neutral-content": "oklch(93.88% 0.0242 85.79)",
+          info: "oklch(69.23% 0.0406 81.4)",
+          "info-content": "oklch(19.01% 0.0102 67.15)",
+          success: "oklch(75.13% 0.1208 133.58)",
+          "success-content": "oklch(19.01% 0.0102 67.15)",
+          warning: "oklch(81.15% 0.1483 80.96)",
+          "warning-content": "oklch(19.01% 0.0102 67.15)",
+          error: "oklch(66.55% 0.1485 30.5)",
+          "error-content": "oklch(19.01% 0.0102 67.15)",
+          "--rounded-box": "0.625rem",
+          "--rounded-btn": "0.625rem",
+          "--rounded-badge": "0.375rem",
+          "--border-btn": "1px",
+          "--animation-btn": "0s",
+          "--btn-text-case": "none",
+        },
+      },
+    ],
+  },
+  plugins: [require("daisyui")],
+};

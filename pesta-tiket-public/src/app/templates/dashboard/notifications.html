@@ -1,0 +1,44 @@
+{% extends "dashboard/_shell.html" %} {% block heading %}Kirim Notifikasi{%
+endblock %} {% block panel %}
+<form class="max-w-2xl space-y-4" method="post">
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="target"
+      >Target</label
+    >
+    <select
+      class="select select-bordered w-full"
+      id="target"
+      name="target"
+      required
+    >
+      <option value="fan">User</option>
+      <option value="promoter">Promoter</option>
+      <option value="all">Semua</option>
+    </select>
+  </div>
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="title"
+      >Judul</label
+    >
+    <input
+      class="input input-bordered w-full"
+      id="title"
+      name="title"
+      required
+    />
+  </div>
+  <div>
+    <label class="label-text mb-1 block text-sm font-medium" for="message"
+      >Pesan</label
+    >
+    <textarea
+      class="textarea textarea-bordered w-full font-mono text-sm"
+      id="message"
+      name="message"
+      rows="6"
+      required
+    ></textarea>
+  </div>
+  <button class="btn btn-primary" type="submit">Kirim</button>
+</form>
+{% endblock %}

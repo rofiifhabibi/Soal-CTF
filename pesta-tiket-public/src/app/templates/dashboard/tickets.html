@@ -1,0 +1,86 @@
+{% extends "dashboard/_shell.html" %} {% import "_cards.html" as cards %} {%
+import "dashboard/_ui.html" as ui %} {% block heading %}Tiket{% endblock %} {%
+block panel %}
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <p class="text-sm text-base-content/60">
+    {% if q %}{{ total }} pesanan cocok dengan “{{ q }}”{% else %}{{ total }}
+    pesanan{% endif %}
+  </p>
+  <form class="flex items-center gap-2" method="get">
+    <input
+      class="input input-bordered input-sm w-56"
+      type="search"
+      name="q"
+      value="{{ q }}"
+      placeholder="Cari referensi pesanan"
+      aria-label="Cari referensi pesanan"
+    />
+    <button class="btn btn-sm" type="submit">Cari</button>
+  </form>
+</div>
+
+{% if not rows %}
+<p class="mt-6 text-sm text-base-content/60">
+  {{ 'Tidak ada pesanan yang cocok.' if q else 'Belum ada pesanan untuk konser
+  kamu.' }}
+</p>
+{% else %}
+<div class="mt-4 overflow-x-auto rounded-box border border-base-300">
+  <table class="data-stack table table-zebra table-sm">
+    <thead>
+      <tr>
+        <th scope="col" class="w-12">No.</th>
+        <th scope="col">Referensi</th>
+        {% if not q %}
+        <th scope="col">Konser</th>
+        {% endif %}
+        <th scope="col">ID Pengguna</th>
+        <th scope="col">Telepon</th>
+        <th scope="col" class="text-right">Tiket</th>
+        <th scope="col">Status</th>
+        <th scope="col" class="text-right">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td data-label="No." class="cell-muted text-base-content/60">
+          {{ loop.index + (page - 1) * 10 }}
+        </td>
+        <td
+          data-label="Referensi"
+          class="cell-title break-all font-mono text-xs"
+        >
+          {{ row.ref }}
+        </td>
+        {% if not q %}
+        <td data-label="Konser">{{ row.concert }}</td>
+        {% endif %}
+        <td data-label="ID Pengguna" class="font-medium tabular-nums">
+          {{ row.user_id }}
+        </td>
+        <td data-label="Telepon" class="whitespace-nowrap tabular-nums">
+          {{ row.buyer_phone }}
+        </td>
+        <td data-label="Tiket" class="text-right tabular-nums">
+          {{ row.tickets }}
+        </td>
+        <td data-label="Status">{{ cards.status_badge(row.status) }}</td>
+        <td data-label="Aksi" class="cell-actions text-right">
+          <div class="flex justify-end">
+            <button
+              class="btn btn-ghost btn-xs"
+              data-detail="{{ url_for('dashboard.api_ticket', ref=row.ref) }}"
+              data-title="{{ row.ref }}"
+            >
+              Detail
+            </button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ ui.pager(page, pages, links, 'dashboard.tickets') }} {{ ui.detail_modal() }}
+{% endif %} {% endblock %}

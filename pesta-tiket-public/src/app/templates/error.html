@@ -1,0 +1,15 @@
+{% extends "base.html" %} {% block title %}{{ code }} · PestaTiket{% endblock %}
+{% block content %}
+<main class="mx-auto max-w-3xl space-y-4 px-4 py-24 text-center">
+  <h1 class="text-4xl font-bold tracking-tight">{{ code }}</h1>
+  <p class="text-lg text-base-content/60">{{ message }}</p>
+  <p class="text-sm text-base-content/60">
+    Lampu panggung menyala, tapi halaman ini tidak ada.
+  </p>
+  <p>
+    <a class="btn btn-primary gap-1.5" href="{{ url_for('public.index') }}"
+      >Kembali ke beranda</a
+    >
+  </p>
+</main>
+{% endblock %}

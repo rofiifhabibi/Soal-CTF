@@ -1,0 +1,82 @@
+{% extends "dashboard/_shell.html" %} {% import "dashboard/_ui.html" as ui %} {%
+block heading %}Konser{% endblock %} {% block panel %}
+<div class="flex flex-wrap items-end justify-between gap-3">
+  <p class="text-sm text-base-content/60">
+    {{ total }} acara{% if q %} cocok dengan “{{ q }}”{% endif %}
+  </p>
+  <form class="flex items-center gap-2" method="get">
+    <input
+      class="input input-bordered input-sm w-48"
+      type="search"
+      name="q"
+      value="{{ q }}"
+      placeholder="Cari nama konser"
+      aria-label="Cari nama konser"
+    />
+    <button class="btn btn-sm" type="submit">Cari</button>
+  </form>
+</div>
+
+<div class="mt-4 overflow-x-auto rounded-box border border-base-300">
+  <table class="data-stack table table-zebra table-sm">
+    <thead>
+      <tr>
+        <th scope="col" class="w-12">No.</th>
+        <th scope="col">Nama Konser</th>
+        <th scope="col">Tanggal</th>
+        <th scope="col">Venue</th>
+        <th scope="col" class="text-right">Terjual</th>
+        <th scope="col" class="text-right">Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for concert in rows %}
+      <tr>
+        <td data-label="No." class="cell-muted text-base-content/60">
+          {{ loop.index + (page - 1) * 10 }}
+        </td>
+        <td data-label="Konser" class="cell-title font-medium">
+          {{ concert.name }}
+        </td>
+        <td data-label="Tanggal" class="whitespace-nowrap">
+          {{ concert.date }}
+        </td>
+        <td data-label="Venue">{{ concert.venue }}</td>
+        <td data-label="Terjual" class="text-right tabular-nums">
+          {{ sold.get(concert.id, 0) }}/{{ concert.quota }}
+        </td>
+        <td data-label="Aksi" class="cell-actions text-right">
+          <div class="flex flex-wrap justify-end gap-1">
+            <button
+              class="btn btn-ghost btn-xs"
+              data-detail="{{ url_for('dashboard.api_concert', ulid_str=concert.id) }}"
+              data-title="{{ concert.name }}"
+            >
+              Detail
+            </button>
+            <a
+              class="btn btn-ghost btn-xs"
+              href="{{ url_for('dashboard.concert_edit', ulid_str=concert.id) }}"
+              >Ubah</a
+            >
+            <form
+              method="post"
+              action="{{ url_for('dashboard.concert_delete', ulid_str=concert.id) }}"
+            >
+              <button class="btn btn-ghost btn-xs text-error" type="submit">
+                Hapus
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="6" class="text-base-content/60">Belum ada konser.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ ui.pager(page, pages, links, 'dashboard.concerts', {'q': q} if q else {}) }}
+{{ ui.detail_modal() }} {% endblock %}
