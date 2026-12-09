@@ -8,10 +8,10 @@ services:
     environment:
       - DB_PASS=${DB_PASS:-ganti-password-kuat-ini}
     depends_on:
-      - db
+      - sqli-db
     restart: unless-stopped
 
-  db:
+  sqli-db:
     image: mysql:8.0
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASS:-ganti-password-kuat-ini}
